@@ -287,6 +287,13 @@ describe('url', () => {
     it('Should be `/`', () => {
       expect(mergePath('/', '/')).toBe('/')
     })
+    it('Should not produce a leading `//` for an empty base', () => {
+      expect(mergePath('', '/users')).toBe('/users')
+      expect(mergePath('', 'users')).toBe('/users')
+      expect(mergePath('', '*')).toBe('/*')
+      expect(mergePath('', '')).toBe('/')
+      expect(mergePath('', '/hey', '/say')).toBe('/hey/say')
+    })
   })
 
   describe('checkOptionalParameter', () => {

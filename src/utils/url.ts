@@ -192,7 +192,13 @@ export const mergePath: (...paths: string[]) => string = (
   if (rest.length) {
     sub = mergePath(sub as string, ...rest)
   }
-  return `${base?.[0] === '/' ? '' : '/'}${base}${
+  if (!base) {
+    // An empty base would otherwise yield a leading `//`, e.g. `mergePath('', '/users')`
+    // returns `//users`. This surfaces via `app.mount('', handler)`, which registers a
+    // `//*` route that matches nothing. Treat an empty base as the root path.
+    base = '/'
+  }
+  return `${base[0] === '/' ? '' : '/'}${base}${
     sub === '/' ? '' : `${base?.at(-1) === '/' ? '' : '/'}${sub?.[0] === '/' ? sub.slice(1) : sub}`
   }`
 }

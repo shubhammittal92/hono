@@ -2647,6 +2647,18 @@ describe('app.mount()', () => {
       expect(await res.text()).toBe('/foo')
     })
 
+    it('Should route requests when mounted at an empty base path', async () => {
+      const subApp = new Hono()
+      subApp.get('/hello', (c) => c.text('from-sub'))
+
+      const app = new Hono()
+      app.mount('', (req) => subApp.fetch(req))
+
+      const res = await app.request('/hello')
+      expect(res.status).toBe(200)
+      expect(await res.text()).toBe('from-sub')
+    })
+
     const anotherApp = (req: Request, ...params: unknown[]) => {
       const path = getPath(req)
       if (path === '/') {
